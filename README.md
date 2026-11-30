@@ -162,8 +162,6 @@ SELECT 'status', COUNT(*) FROM Notices WHERE status IS NULL;
 | assigned_analyst | 8 |
 | *(all other columns)* | 0 |
 
-*(Amount columns: **[add the result of your amount_assessed null check]**)*
-
 **Step 3: Fill nulls from related records**
 
 Each `entity_id` always belongs to the same entity, so a missing `entity_name` can be filled from another notice for the same entity. The 8 missing names belonged to 7 distinct entities.
@@ -363,7 +361,7 @@ GROUP BY tax_authority;
 ```
 
 **Overall result**: 546 of 2,772 responses were late (**19.70%**).
-**By tax authority**: **[add after running]**
+**By tax authority**: IRS (**19.91%**), Local Authority (**19.69%**),  State DOR (**19.50%**)
 
 6. **Do late responses carry higher penalties?**
 
@@ -378,7 +376,7 @@ GROUP BY 1
 ORDER BY AVG(penalty_amount) DESC;
 ```
 
-**Result**: **[add after running]**
+**Result**: Late responses costed 3 times as much as on time responses with an average of **$1,551.28** in penalties and interest almost 5 times as high at an average of **$345.51**.
 
 7. **Who are the top 10 entities by total amount assessed?**
 
@@ -441,7 +439,12 @@ WHERE status = 'Open'
 GROUP BY 1;
 ```
 
-**Result**: **[add after running]** (at least 135 of the 212 open notices were already past their due date)
+| Aging | Open_Nootices |
+|---|---|
+| Due in 16 to 31 days | 24 |
+| Due in 32+ days | 27 |
+| Due within 15 days | 26 |
+| Overdue | 135 |
 
 10. **What is each analyst's workload and average days to resolution?**
 
@@ -484,8 +487,38 @@ SELECT Year,
 FROM Monthly
 ORDER BY Year, Month;
 ```
-
-**Result**: **[add after running]**
+| Year | Month | Monthly Notice | Prev_Notice | Change |
+|---|---|---|---|---|
+| 2023 | 01 | 91 |---|---|	
+| 2023 | 02 | 89 | 91 | -2 |
+| 2023 | 03	| 120 | 89 | 31 |
+| 2023 | 04	| 116 | 120	| -4 |
+| 2023 | 05 | 111 | 116 | -5 |
+| 2023 | 06 | 101 |	111	| -10 |
+| 2023 | 07	| 118 | 101	| 17 |
+| 2023 | 08	| 113 | 118 | -5 |
+| 2023 | 09 | 100 |	113 | -13 |
+| 2023 | 10	| 91 | 100 | -9 |
+| 2023 | 11	| 97 | 91 | 6 |
+| 2023 | 12 | 95 | 97 |	-2 |
+| 2024 | 01 | 95 | 95 |	0 |
+| 2024 | 02 | 81 | 95 | -14 |
+| 2024 | 03 | 100 | 81 | 19 |
+| 2024 | 04 | 93 | 100 | -7 |
+| 2024 | 05	| 111 | 93 | 18 |
+| 2024 | 06 | 85 | 111 | -26 |
+| 2024 | 07 | 110 | 8 | 25 |
+| 2024 | 08 | 83 | 110 | -27 |
+| 2024 | 09 | 103 |	83 | 20 |
+| 2024 | 10	| 98 | 103 | -5 |
+| 2024 | 11	| 97 | 98 |	-1 |
+| 2024 | 12	| 117 |	97 | 20 |
+| 2025 | 01 | 97 | 117 | -20 |
+| 2025 | 02	| 81 | 97 | -16 |
+| 2025 | 03 | 116 | 81 | 35 |
+| 2025 | 04 | 100 | 116	| -16 |
+| 2025 | 05	| 92 | 100 | -8 |
+| 2025 | 06 | 83 | 92 | -9 |
 
 12. **Within each tax authority, what are the top 3 largest notices?** (window function)
 
@@ -504,7 +537,17 @@ WHERE Size_Rank <= 3
 ORDER BY tax_authority, Size_Rank;
 ```
 
-**Result**: **[add after running]**
+| tax_authority | notice_id | entity_name | notice_type | amount_assessed |	Size_Rank | 
+|---|---|---|---|---|---|
+| IRS |	2652 | Fourth Coffee Corp. | Audit Notice | 320147.03 | 1 |
+| IRS |	1566 | Alpine Holdings LLC | Audit Notice | 275169.56 | 2 |
+| IRS |	1875 | Southridge Group Inc. | Audit Notice	| 182379.63	| 3 |
+| Local Authority |	416	| Datum Partners LP	| Balance Due |	59331.33 | 1 |
+| Local Authority | 1857 | Northwind Holdings LLC | Balance Due	| 49828.59 | 2 |
+| Local Authority | 2648 | Graphic Design Holdings LLC | Balance Due | 49527.79 | 3 |
+| State DOR | 1208 | Fourth Coffee Corp. | Audit Notice | 260356.97	| 1 |
+| State DOR	| 1712 | Proseware Inc. | Audit Notice | 171077.33 | 2 |
+| State DOR	| 1990 | Adatum Holdings LLC | Audit Notice | 144970.26 | 3 |
 
 13. **How long does it take to resolve notices, by analyst, authority, tax type, and jurisdiction?**
 
@@ -568,14 +611,14 @@ FROM Notices GROUP BY jurisdiction ORDER BY Avg_RES_Days;
 - **Status**: **80.43%** of notices are resolved, **7.24%** have been responded to and are awaiting the authority, **7.10%** are still open, and **5.23%** have been escalated.
 - **Notice Types**: **Balance Due** is the most common notice (**840**, about 28%), followed by Penalty Assessment (566) and Missing Return (521). **Audit Notices** are only 246 notices but carry the largest dollar amount (**$9.52 million**), more than Balance Due (**$8.32 million**). Information Requests are common (456) but carry no assessed dollars.
 - **By Tax Authority**: The **IRS** accounts for the largest assessed amount (**$12.77 million**) and penalties (**$1.02 million**), followed by **State DOR** (**$10.99 million**). **State DOR** has the largest abated amount (**$2.76 million**).
-- **Responsiveness**: Notices are answered in **24 days** on average. **19.70%** of responses (546 of 2,772) came after the due date. Late rate by authority: **[add after running]**.
-- **Late Responses and Penalties**: Average penalty for late responses vs. on-time responses: **[add after running]**.
+- **Responsiveness**: Notices are answered in **24 days** on average. **19.70%** of responses (546 of 2,772) came after the due date.
+- **Late Responses and Penalties**: Average penalty for late responses vs. on-time responses: Costed 3 times as much as on time responses with an average of **$1,551.28** in penalties and interest almost 5 times as high at an average of **$345.51**.
 - **Entity Concentration**: **Fourth Coffee Corp.** has the most assessed dollars (**$3.46 million**, about 12.7% of the total). The top 10 entities account for **$17.70 million**, or about **65%** of all assessed dollars, though they are 10 of 25 entities.
 - **Abatement**: **Payment Misapplied** notices are the most likely to be reduced (**53.08%** of total due), followed by **Penalty Assessment** (**37.78%**). **Audit Notices** (**12.16%**) and **Balance Due** (**15.23%**) are the least likely to be abated.
-- **Open Notice Aging**: At least **135 of 212** open notices (about **64%**) were already past their due date as of June 30, 2025. Full aging breakdown: **[add after running]**.
+- **Open Notice Aging**: At least **135 of 212** open notices (about **64%**) were already past their due date as of June 30, 2025. Full aging breakdown: Due in 16 to 31 days was **24**, Due in 32+ days was **27**, Due within 15 days was **26** and already Overdue was **135**. 
 - **Analyst Workload and Speed**: Workload ranges from **258 notices** (M. Johnson) to **332** (L. Chen). Average resolution time ranges from **66 days** (R. Foster) to **78 days** (P. Wallace). L. Chen carries the heaviest workload and one of the slower resolution times (**77 days**).
 - **Resolution Time by Authority, Tax Type, and Jurisdiction**: Resolution times are close across groups, from **69 days** (Pennsylvania) to **75 days** (California and Ohio), so analyst and notice type matter more than authority or location.
-- **Monthly Trend**: Peak month and largest month-over-month change: **[add after running]**.
+- **Monthly Trend**: Peak month and largest month-over-month change: March with **30 more notices** than previous.
 
 ## Reports
 
@@ -617,9 +660,9 @@ This project walks through the SQL workflow of a corporate tax analyst: database
 - SQL (SQLite)
 - GitHub
 
-## Author - [Your Name]
+## Author - Diane Gordon
 
 This project is part of my data analytics portfolio, showcasing SQL skills for corporate tax and compliance analyst roles. Feel free to reach out with questions or feedback.
 
-- **LinkedIn**: [Add your link]
-- **GitHub**: [Add your link]
+- **LinkedIn**: https://www.linkedin.com/in/diagordon/ 
+- **GitHub**: https://github.com/secretlyblu?tab=repositories 
